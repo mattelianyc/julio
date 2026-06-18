@@ -134,8 +134,8 @@ export async function setupInstagramProfile(controller, { displayName = '', bio 
     const openedLinks = await tapFirst(controller, ['Links', 'Website']);
     if (openedLinks) {
       await delay(1_500);
-      // Tap "Add link" button on the links list screen → opens the "Add link" form
-      await tapFirst(controller, ['Add link']);
+      // Tap "Add external link" on the links list screen → opens the "Add link" form
+      await tapFirst(controller, ['Add external link']);
       await delay(1_500);
       // Real UI (observed on device AC32010830673): two fields — URL (index 0) and Title (index 1)
       const editTexts = (await elements(controller)).filter((item) => /edittext|editabletext/i.test(item.className || ''));
