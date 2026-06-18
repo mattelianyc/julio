@@ -78,7 +78,14 @@ export async function loginInstagram(controller, { username = '', password = '',
   await delay(4_000);
   await dismissPopups(controller);
 
-  await tapFirst(controller, ['Log in', 'I already have an account']);
+  // Newer Instagram versions show the login form directly on cold start.
+  // Only tap the navigation button if the credential fields aren't already on screen.
+  const initialEls = await elements(controller);
+  const hasLoginForm = initialEls.some((el) => /edittext/i.test(el.className || ''));
+  if (!hasLoginForm) {
+    await tapFirst(controller, ['Log in', 'I already have an account']);
+    await delay(1_500);
+  }
   await typeIntoNextEditText(controller, username, 0);
   await typeIntoNextEditText(controller, password, 1);
   await tapExact(controller, ['Log in']);
