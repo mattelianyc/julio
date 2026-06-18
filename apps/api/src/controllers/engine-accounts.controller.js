@@ -26,6 +26,7 @@ function sanitizeAccount(payload = {}) {
     profile: {
       displayName: String(payload.displayName || payload.profile?.displayName || '').trim(),
       bio: String(payload.bio || payload.profile?.bio || '').trim(),
+      link: String(payload.link || payload.profile?.link || '').trim(),
       avatarUrl: String(payload.avatarUrl || payload.profile?.avatarUrl || '').trim(),
       nicheKey: String(payload.nicheKey || payload.profile?.nicheKey || '').trim(),
       personaKey: String(payload.personaKey || payload.profile?.personaKey || '').trim()

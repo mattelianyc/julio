@@ -110,7 +110,7 @@ export async function loginInstagram(controller, { username = '', password = '',
   };
 }
 
-export async function setupInstagramProfile(controller, { displayName = '', bio = '' } = {}) {
+export async function setupInstagramProfile(controller, { displayName = '', bio = '', link = '' } = {}) {
   await controller.startApp(INSTAGRAM_PACKAGE, INSTAGRAM_LAUNCHER_ACTIVITY);
   await delay(3_000);
   await dismissPopups(controller);
@@ -129,7 +129,33 @@ export async function setupInstagramProfile(controller, { displayName = '', bio 
     await controller.inputText(bio);
     await tapFirst(controller, ['Done', 'Save']);
   }
+  if (link) {
+    // Tap "Links" row on Edit Profile → opens the links list screen
+    const openedLinks = await tapFirst(controller, ['Links', 'Website']);
+    if (openedLinks) {
+      await delay(1_500);
+      // Tap "Add link" button on the links list screen → opens the "Add link" form
+      await tapFirst(controller, ['Add link']);
+      await delay(1_500);
+      // Real UI (observed on device AC32010830673): two fields — URL (index 0) and Title (index 1)
+      const editTexts = (await elements(controller)).filter((item) => /edittext|editabletext/i.test(item.className || ''));
+      const urlField = editTexts[0];
+      if (urlField) {
+        await controller.tap(urlField.x, urlField.y);
+        await controller.clearField(80);
+        await controller.inputText(link);
+        await delay(800);
+      }
+      // Confirm with the checkmark (content-desc "Done" or top-right ✓ button)
+      await tapFirst(controller, ['Done']);
+      await delay(1_200);
+      // Back to Edit Profile screen
+      await controller.keyevent(4);
+      await delay(800);
+    }
+  }
 
+  await tapFirst(controller, ['Done', 'Save']);
   return { success: true, status: 'active' };
 }
 

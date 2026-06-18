@@ -26,6 +26,7 @@ const profileSchema = new mongoose.Schema(
   {
     displayName: { type: String, trim: true, default: '' },
     bio: { type: String, trim: true, default: '' },
+    link: { type: String, trim: true, default: '' },
     avatarUrl: { type: String, trim: true, default: '' },
     nicheKey: { type: String, trim: true, default: '' },
     personaKey: { type: String, trim: true, default: '' }
