@@ -6,6 +6,7 @@ import { startCron, stopCron } from '@julio/api/cron';
 import { logger } from '@julio/api/logger';
 import { startEmailWorker } from './email.worker.js';
 import { startEngineWorkers } from './engine.worker.js';
+import { startScrapeScheduler } from './scrape-scheduler.js';
 import { releaseWorkerLeases } from './handlers/worker-context.js';
 
 async function main() {
@@ -32,11 +33,18 @@ async function main() {
     }
   });
 
+  // Account-driven scrape orchestration: dispatch eligible work to idle workers
+  // and reap expired task leases. Enabled by default; set SCRAPE_SCHEDULER=false
+  // to disable (e.g. while migrating data).
+  const stopScrapeScheduler =
+    process.env.SCRAPE_SCHEDULER === 'false' ? null : startScrapeScheduler();
+
   logger.info('[worker] running');
 
   async function shutdown(signal) {
     logger.info(`[worker] shutting down (${signal})`);
     stopCron();
+    if (stopScrapeScheduler) stopScrapeScheduler();
     await releaseWorkerLeases();
     await disconnectRabbitmq();
     await disconnectRedis();

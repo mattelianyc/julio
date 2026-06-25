@@ -13,6 +13,16 @@ export function createApiApp() {
   app.use(cors({ origin: true, credentials: true }));
   app.use(cookieParser());
 
+  // 🔍 Request logger — prints every API call from your browser
+  app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+      const ms = Date.now() - start;
+      console.log(`[API] ${req.method} ${req.originalUrl} → ${res.statusCode} (${ms}ms)`);
+    });
+    next();
+  });
+
   const jsonParser = express.json({ limit: '10mb' });
   app.use((req, res, next) => {
     if (req.path === '/api/v1/payments/webhook') return next();
