@@ -45,6 +45,36 @@ const healthSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Worker role: separates the 4 IG sub-fleets and lets the scheduler route by
+// what an account is FOR. 'scraping'/'engagement' are higher-detection-risk roles.
+const ACCOUNT_ROLES = ['posting', 'scraping', 'engagement', 'hybrid'];
+// Risk class drives blast-radius rules: 'money' = warmed/earning (Tier B, low-risk
+// scraping only); 'burner' = disposable (Tier A bulk crawling).
+const ACCOUNT_RISK_CLASSES = ['money', 'burner'];
+
+// Daily action budget. Reuses the legacy daily_action_limit / actions_today idea
+// and carves out a scrape sub-cap so scraping can never starve posting.
+const budgetSchema = new mongoose.Schema(
+  {
+    dailyActionLimit: { type: Number, default: 0 },
+    actionsToday: { type: Number, default: 0 },
+    scrapeDailyLimit: { type: Number, default: 0 },
+    scrapeActionsToday: { type: Number, default: 0 },
+    lastResetAt: { type: Date, default: null }
+  },
+  { _id: false }
+);
+
+// Idle/availability signal the matcher reads when offering Tier B work.
+const availabilitySchema = new mongoose.Schema(
+  {
+    idle: { type: Boolean, default: true },
+    busyUntil: { type: Date, default: null },
+    lastTaskAt: { type: Date, default: null }
+  },
+  { _id: false }
+);
+
 const sessionSchema = new mongoose.Schema(
   {
     cookies: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
@@ -62,6 +92,10 @@ const engineAccountSchema = new mongoose.Schema(
   {
     platform: { type: String, enum: PLATFORMS, required: true, index: true },
     status: { type: String, enum: ACCOUNT_STATUSES, default: 'new', index: true },
+    role: { type: String, enum: ACCOUNT_ROLES, default: 'posting', index: true },
+    riskClass: { type: String, enum: ACCOUNT_RISK_CLASSES, default: 'money', index: true },
+    budget: { type: budgetSchema, default: () => ({}) },
+    availability: { type: availabilitySchema, default: () => ({}) },
     credentials: { type: credentialsSchema, default: () => ({}) },
     profile: { type: profileSchema, default: () => ({}) },
     assignedDeviceId: { type: mongoose.Schema.Types.ObjectId, ref: 'EngineDevice', default: null, index: true },
@@ -77,6 +111,8 @@ const engineAccountSchema = new mongoose.Schema(
 engineAccountSchema.index({ platform: 1, 'credentials.username': 1 }, { unique: true, sparse: true });
 engineAccountSchema.index({ platform: 1, status: 1, assignedDeviceId: 1 });
 engineAccountSchema.index({ 'profile.nicheKey': 1, platform: 1 });
+// Matcher: find idle, eligible Tier-B workers for low-risk scrape tasks.
+engineAccountSchema.index({ platform: 1, riskClass: 1, status: 1, 'availability.idle': 1 });
 
 export const EngineAccount =
   mongoose.models.EngineAccount || mongoose.model('EngineAccount', engineAccountSchema);

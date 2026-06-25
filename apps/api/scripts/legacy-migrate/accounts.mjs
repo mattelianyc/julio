@@ -28,7 +28,13 @@ export async function migrateAccounts(client, state) {
   for (const row of accounts) mergeCandidate(candidates, buildAccountDoc(row, state), 3);
   for (const row of tiktokAccounts) mergeCandidate(candidates, buildTiktokAccountDoc(row, state), 3);
 
-  const docs = [...candidates.values()].map((entry) => entry.doc).filter((doc) => doc.credentials.username);
+  const docs = [...candidates.values()]
+    .map((entry) => entry.doc)
+    .filter((doc) => doc.credentials.username)
+    // Backfill worker classification. Every account migrated here is an owned
+    // posting account (Tier B money). Scraper/burner sessions migrate separately
+    // into EngineScraperSession, so they are never classified as 'money' here.
+    .map((doc) => ({ role: 'posting', riskClass: 'money', ...doc }));
   const operations = docs.map((doc) => ({
     updateOne: {
       filter: { platform: doc.platform, 'credentials.username': doc.credentials.username },
