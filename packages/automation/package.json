@@ -8,11 +8,14 @@
     ".": "./src/index.js"
   },
   "scripts": {
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest -c jest.config.js",
     "lint": "eslint .",
     "build": "node -e \"console.log('automation: no build step')\""
   },
   "dependencies": {
     "@julio/device-control": "0.1.0",
-    "@julio/humanizer": "0.1.0"
+    "@julio/humanizer": "0.1.0",
+    "@julio/integrations": "0.1.0",
+    "@julio/whatsapp": "0.1.0"
   }
 }

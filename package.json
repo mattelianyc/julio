@@ -7,13 +7,16 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "whatsapp-report/packages/*",
+    "whatsapp-report/apps/*"
   ],
   "scripts": {
     "dev": "PORT=5175 NODE_ENV=development yarn workspace @julio/web-next start:single",
     "dev:web": "yarn workspace @julio/web-next dev",
     "dev:api": "yarn workspace @julio/api dev",
     "dev:worker": "yarn workspace @julio/worker dev",
+    "dev:whatsapp": "yarn workspace @julio/whatsapp-app dev",
     "dev:mobile": "yarn workspace @julio/mobile dev",
     "build": "yarn workspaces run build",
     "build:web": "yarn workspace @julio/web-next build",
@@ -28,7 +31,8 @@
     "seed:users": "yarn workspace @julio/api seed:users",
     "seed:blog": "yarn workspace @julio/api seed:blog",
     "seed:engine": "yarn workspace @julio/api seed:engine",
-    "seed:all": "yarn workspace @julio/api seed:all"
+    "seed:all": "yarn workspace @julio/api seed:all",
+    "import:authorized-accounts": "yarn workspace @julio/api import:authorized-accounts"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
@@ -38,5 +42,4 @@
     "jest": "^29.7.0"
   }
 }
-
 

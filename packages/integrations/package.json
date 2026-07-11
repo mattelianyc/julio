@@ -9,9 +9,11 @@
   },
   "scripts": {
     "lint": "eslint .",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest -c jest.config.js",
     "build": "node -e \"console.log('integrations: no build step')\""
   },
   "dependencies": {
+    "@julio/whatsapp": "0.1.0",
     "https-proxy-agent": "latest",
     "socks-proxy-agent": "latest"
   }
